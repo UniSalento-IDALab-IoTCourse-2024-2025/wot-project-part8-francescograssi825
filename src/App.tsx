@@ -1,0 +1,74 @@
+import './App.css'
+import { Route, Routes } from 'react-router-dom'
+import Homepage from './pages/common/Homepage/Homepage'
+import SignupPage from './pages/common/Signup/SignupPage'
+import LoginPage from './pages/common/Login/LoginPage'
+import DashboardLayout from './pages/common/Sidebar/DashboardLayout'
+import UnauthorizedPage from './pages/common/Unauthorized'
+import RiderDashboard from './pages/Dashboard/Rider/RiderDashboard'
+import ShopDashboard from './pages/Dashboard/Shop/ShopDashboard'
+import { ProtectedRoute } from './context/ProtectedRoute'
+import AdminDashboard from './pages/Dashboard/Admin/AdminDashboard'
+import UserDashboard from './pages/Dashboard/User/UserDashboard'
+import ProfileDashboard from './pages/Dashboard/Common/Profile'
+
+function App() {
+
+
+  return (
+    <>
+     <Routes>
+ 
+      <Route path="/" element={<Homepage />} />
+      <Route path='/signup' element={<SignupPage />} />
+      <Route path='/login' element={<LoginPage />} />
+      <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      
+
+
+
+
+    {/* --- DASHBOARD --- */}
+      {/*  Sidebar comune */}
+      <Route element={<DashboardLayout />}>
+      <Route path="/profile" element={<ProfileDashboard />} />
+
+        {/* ADMIN */}
+        <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'SUPER']} />}>
+           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+           {/* <Route path="/admin/users" element={<AdminUsersPage />} /> */}
+        </Route>
+
+        {/*Shopkeeper */}
+        <Route element={<ProtectedRoute allowedRoles={['SHOPKEEPER']} />}>
+           <Route path="/shopkeeper/dashboard" element={<ShopDashboard />} />
+           <Route path="/shopkeeper/orders" element={<div>Pagina Ordini</div>} />
+           <Route path="/shopkeeper/products" element={<div>Pagina Prodotti</div>} />
+        </Route>
+
+        {/* RIDER */}
+        <Route element={<ProtectedRoute allowedRoles={['RIDER']} />}>
+           <Route path="/rider/dashboard" element={<RiderDashboard />} />
+           <Route path="/rider/deliveries" element={<div>Consegne Disponibili</div>} />
+        </Route>
+
+        {/*Area USER */}
+        <Route element={<ProtectedRoute allowedRoles={['USER']} />}>
+           {/* <Route path="/profile" element={<UserProfile />} /> */}
+           <Route path="/user/dashboard" element={<UserDashboard />} />
+           <Route path="/orders" element={<div>I miei ordini</div>} />
+           
+        </Route>
+
+      </Route> {/* Fine DashboardLayout */}
+
+      {/* Fallback: Se nessuna rotta corrisponde, manda al login o 404 */}
+      <Route path="*" element={<LoginPage />} />
+    
+
+      </Routes>
+    </>
+  )
+}
+
+export default App
