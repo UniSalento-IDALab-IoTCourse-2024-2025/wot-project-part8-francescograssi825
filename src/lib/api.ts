@@ -96,6 +96,19 @@ export interface UserCoordinatesDto {
   longitude: string;
   rangeInKm: string;
 }
+
+export interface AddressDto {
+  street: string;
+  city: string;
+  zipCode: string;
+}
+
+export interface OrderDetailsDto {
+  productName: string;
+  quantity: number;
+  priceProduct: number;
+}
+
 // =============================================================================
 // RIDER DTO INTERFACES
 // =============================================================================
@@ -126,10 +139,10 @@ export interface OrderDto {
   shopAddress: AddressDto;
   deliveryAddress: AddressDto;
   orderDetails: OrderDetailsDto[];
-  orderDate: string;     // Instant da Java arriva come stringa ISO
+  orderDate: string;     
   deliveryDate?: string;
-  orderStatus: "PENDING" | "ACCEPTED" | "DELIVERING" | "DELIVERED" | "CANCELLED"; // Ipotizzo i valori dell'enum
-  totalPrice: number;    // Calcolato nel DTO Java, ma utile averlo qui se il backend lo serializza
+  orderStatus: "PENDING" | "ACCEPTED" | "DELIVERING" | "DELIVERED" | "CANCELLED"  | "REJECTED"; 
+  totalPrice: number;   
 }
 
 export interface PositionDto {
@@ -267,7 +280,7 @@ export async function loginUser(credentials: LoginDto): Promise<{ success: boole
 // SHOP SERVICES (Porta 8081)
 // =============================================================================
 
-// --- 1. ShopKeeper Profile ---
+// --- ShopKeeper Profile ---
 
 export async function getShopKeeperProfile(): Promise<ShopKeeperInfoDto | null> {
   try {
@@ -301,7 +314,7 @@ export async function updateShopKeeperProfile(profileData: ShopKeeperInfoDto): P
   }
 }
 
-// --- 2. Restaurant Management ---
+// --- Restaurant Management ---
 
 export async function getMyRestaurant(): Promise<RestaurantDto | null> {
   try {
@@ -332,7 +345,7 @@ export async function updateRestaurant(restaurantData: RestaurantDto): Promise<b
   }
 }
 
-// --- 3. Menu Management ---
+// --- Menu Management ---
 
 export async function createMenu(menuData: MenuDto): Promise<MenuDto | null> {
     try {
@@ -355,7 +368,7 @@ export async function addMenuItem(menuId: string, item: MenuItemDto): Promise<Me
     });
     
     if (response.ok) return await response.json();
-    // Gestione conflitto nome
+    
     if (response.status === 409) alert("Un piatto con questo nome esiste già nel menù.");
     return null;
   } catch (error) {
@@ -367,7 +380,7 @@ export async function addMenuItem(menuId: string, item: MenuItemDto): Promise<Me
 export async function updateMenuItem(menuId: string, item: MenuItemDto): Promise<MenuDto | null> {
   try {
     const response = await fetch(`${SHOP_API_BASE}/menu/update/item`, {
-      method: "PATCH", // Nota: Il tuo controller usa PATCH per update item
+      method: "PATCH", 
       headers: getAuthHeaders(),
       body: JSON.stringify({ menuId, item }),
     });
@@ -453,6 +466,26 @@ export async function fetchOrdersByPosition(lat: number, lng: number): Promise<O
   }
 }
 
+export async function createOrder(orderData: OrderDto): Promise<boolean> {
+  try {
+    const token = localStorage.getItem('token');
+
+    const response = await fetch(`${SHOP_API_BASE}/order/create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(orderData)
+    });
+
+    return response.ok;
+  } catch (error) {
+    console.error("Errore invio ordine:", error);
+    return false;
+  }
+}
+
 
 export async function findNearbyRestaurants(coords: UserCoordinatesDto): Promise<RestaurantDto[]> {
   try {
@@ -472,5 +505,74 @@ export async function findNearbyRestaurants(coords: UserCoordinatesDto): Promise
   } catch (error) {
     console.error("Errore di rete findNearbyRestaurants:", error);
     return [];
+  }
+}
+
+export async function getMenuByShopId(shopId: string): Promise<MenuDto | null> {
+  try {
+    const response = await fetch(`${SHOP_API_BASE}/menu/by-shop/${shopId}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        
+      },
+    });
+
+    if (response.ok) {
+      return await response.json();
+    }
+    return null;
+  } catch (error) {
+    console.error("Errore recupero menu:", error);
+    return null;
+  }
+}
+
+export async function getMyOrders(): Promise<OrderDto[]> {
+  const token = localStorage.getItem('token');
+
+  try {
+    
+    const response = await fetch(`${SHOP_API_BASE}/order/my-orders`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`, 
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+        console.error("Errore fetch ordini, status:", response.status);
+        return [];
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Errore di rete fetch ordini:", error);
+    return [];
+  }
+}
+
+export async function updateOrderStatus(orderId: string, newStatus: string): Promise<boolean> {
+  const token = localStorage.getItem('token');
+  const SHOP_API_BASE = "http://localhost:8083"; 
+  
+  try {
+    const response = await fetch(`${SHOP_API_BASE}/order/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+    
+      body: JSON.stringify({ 
+        id: orderId, 
+        orderStatus: newStatus 
+      })
+    });
+
+    return response.ok;
+  } catch (error) {
+    console.error("Errore update status:", error);
+    return false;
   }
 }

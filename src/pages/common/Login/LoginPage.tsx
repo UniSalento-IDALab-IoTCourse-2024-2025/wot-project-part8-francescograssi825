@@ -1,6 +1,5 @@
 import { GalleryVerticalEnd } from "lucide-react";
 import { LoginForm } from "./LoginForm";
-// Assicurati che l'immagine esista in questo percorso o aggiorna l'import
 import RiderImage from "@/assets/Rider.png"; 
 
 export default function LoginPage() {

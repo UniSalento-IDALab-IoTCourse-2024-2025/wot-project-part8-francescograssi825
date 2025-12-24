@@ -44,7 +44,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
         // Reindirizzamento in base al ruolo
         switch (role) {
           case "ADMIN":
-          case "SUPER": // Gestione anche del SuperUser se previsto
+          case "SUPER": 
             navigate("/admin/dashboard");
             break;
           case "SHOPKEEPER":

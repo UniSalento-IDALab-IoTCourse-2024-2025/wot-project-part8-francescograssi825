@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import type { UserRole } from "@/types/auth";
 
-// Definiamo il tipo per un elemento del menu
+
 export type NavItem = {
   title: string;
   url: string;
@@ -39,6 +39,7 @@ export const roleNavItems: Record<UserRole, NavItem[]> = {
   ],
   USER: [
     { title: "Home", url: "/", icon: Utensils },
+    { title: "Ordini in Attesa", url: "/orders/live", icon: ShoppingBag },
     { title: "I miei Ordini", url: "/orders", icon: ShoppingBag },
     { title: "Profilo", url: "/profile", icon: Users },
   ],

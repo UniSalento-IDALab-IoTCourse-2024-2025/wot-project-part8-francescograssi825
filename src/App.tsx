@@ -11,6 +11,9 @@ import { ProtectedRoute } from './context/ProtectedRoute'
 import AdminDashboard from './pages/Dashboard/Admin/AdminDashboard'
 import UserDashboard from './pages/Dashboard/User/UserDashboard'
 import ProfileDashboard from './pages/Dashboard/Common/Profile'
+import ShopOrders from './pages/Dashboard/Shop/ShopOrders'
+import LiveOrders from './pages/Dashboard/User/LiveOrders'
+import OrdersHistory from './pages/Dashboard/User/OrdersHistory'
 
 function App() {
 
@@ -42,7 +45,7 @@ function App() {
         {/*Shopkeeper */}
         <Route element={<ProtectedRoute allowedRoles={['SHOPKEEPER']} />}>
            <Route path="/shopkeeper/dashboard" element={<ShopDashboard />} />
-           <Route path="/shopkeeper/orders" element={<div>Pagina Ordini</div>} />
+           <Route path="/shopkeeper/orders" element={<ShopOrders/>} />
            <Route path="/shopkeeper/products" element={<div>Pagina Prodotti</div>} />
         </Route>
 
@@ -56,7 +59,10 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={['USER']} />}>
            {/* <Route path="/profile" element={<UserProfile />} /> */}
            <Route path="/user/dashboard" element={<UserDashboard />} />
-           <Route path="/orders" element={<div>I miei ordini</div>} />
+           <Route path="/orders/live" element={<LiveOrders />}/>
+           <Route path="/orders" element={<OrdersHistory/>}/>
+          
+
            
         </Route>
 

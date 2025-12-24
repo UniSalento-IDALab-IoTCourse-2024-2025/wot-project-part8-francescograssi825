@@ -22,11 +22,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth();
   const location = useLocation();
 
-  // Se l'utente non è loggato o il ruolo non ha un menu definito, mostriamo un array vuoto
+
   const items = user ? roleNavItems[user.role] || [] : [];
 
   return (
-    // side="left" è standard. Se vuoi la sidebar a destra, metti side="right"
+
     <Sidebar collapsible="icon" side="left" {...props}> 
       
       {/* --- HEADER: LOGO --- */}

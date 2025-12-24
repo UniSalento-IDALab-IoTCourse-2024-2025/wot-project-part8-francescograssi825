@@ -1,7 +1,7 @@
 // RestaurantList.tsx
 import { useEffect, useState } from "react";
 import type { Coordinates } from "../UserDashboard";
-import { findNearbyRestaurants, type RestaurantDto } from "@/lib/api"; // Assicurati che il percorso di api.ts sia corretto
+import { findNearbyRestaurants, type RestaurantDto } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, MapPin, Phone } from "lucide-react";
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function RestaurantList({ coordinates, onSelectRestaurant }: Props) {
-  // Ora usiamo RestaurantDto che rispecchia il JSON del backend
+
   const [restaurants, setRestaurants] = useState<RestaurantDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -23,11 +23,11 @@ export default function RestaurantList({ coordinates, onSelectRestaurant }: Prop
       setError(false);
 
       try {
-        // Convertiamo le coordinate in stringa come richiesto dal Body del backend
+        
         const payload = {
           latitude: coordinates.lat.toString(),
           longitude: coordinates.lng.toString(),
-          rangeInKm: "100" // Hardcoded come da tua richiesta
+          rangeInKm: "100" 
         };
 
         const data = await findNearbyRestaurants(payload);
