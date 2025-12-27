@@ -18,7 +18,7 @@ export default function OrdersHistory() {
           
          
           const completedOrders = data.filter(o => 
-            o.orderStatus === 'DELIVERED' || o.orderStatus === 'CANCELLED' || o.orderStatus === 'REJECTED'
+            o.orderStatus === 'DELIVERED' || o.orderStatus === 'CANCELLED' || o.orderStatus === 'REJECTED' || o.orderStatus === 'COMPLETED'
           );
 
       

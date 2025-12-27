@@ -141,7 +141,7 @@ export interface OrderDto {
   orderDetails: OrderDetailsDto[];
   orderDate: string;     
   deliveryDate?: string;
-  orderStatus: "PENDING" | "ACCEPTED" | "DELIVERING" | "DELIVERED" | "CANCELLED"  | "REJECTED"; 
+  orderStatus: "PENDING" | "ACCEPTED" | "DELIVERING" | "DELIVERED" | "CANCELLED"  | "REJECTED" | "COMPLETED"; 
   totalPrice: number;   
 }
 

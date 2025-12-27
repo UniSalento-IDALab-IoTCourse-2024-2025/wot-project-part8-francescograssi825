@@ -47,7 +47,7 @@ export default function LiveOrders() {
             
           
             const activeOrders = data.filter(o => 
-                o.orderStatus !== 'DELIVERED' && o.orderStatus !== 'CANCELLED'
+                o.orderStatus !== 'DELIVERED' && o.orderStatus !== 'CANCELLED' && o.orderStatus !== 'REJECTED' && o.orderStatus !== 'COMPLETED'
             );
 
             const sorted = activeOrders.sort((a, b) => 
@@ -93,7 +93,7 @@ export default function LiveOrders() {
         const updatedOrder = JSON.parse(payload) as OrderDto;
 
    
-        if (updatedOrder.orderStatus === 'DELIVERED' || updatedOrder.orderStatus === 'CANCELLED') {
+        if (updatedOrder.orderStatus === 'DELIVERED' || (updatedOrder.orderStatus === 'CANCELLED' || updatedOrder.orderStatus === 'REJECTED')) {
              toast({
                 title: "Ordine Concluso",
                 description: `L'ordine è stato ${updatedOrder.orderStatus === 'DELIVERED' ? 'consegnato' : 'cancellato'}. Lo trovi nello storico.`,
