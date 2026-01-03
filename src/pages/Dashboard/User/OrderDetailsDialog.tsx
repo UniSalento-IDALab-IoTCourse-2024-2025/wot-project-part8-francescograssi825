@@ -6,8 +6,7 @@ import mqtt from "mqtt";
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-
-
+import { Activity } from "lucide-react";
 
 // Icona Ristorante 
 const shopIcon = L.divIcon({
@@ -39,7 +38,17 @@ const bikeIcon = L.divIcon({
   iconAnchor: [15, 15]
 });
 
-
+const getHealthColor = (status: string) => {
+    const cleanStatus = status.trim();
+    switch (cleanStatus) {
+        case 'VERY_POSITIVE': return '#16A34A'; 
+        case 'POSITIVE': return '#84CC16';      
+        case 'MEDIUM': return '#EAB308';        
+        case 'NEGATIVE': return '#F97316';      
+        case 'VERY_NEGATIVE': return '#DC2626'; 
+        default: return '#64748B';              
+    }
+};
 
 const MQTT_BROKER_WS = "ws://localhost:9001";
 
@@ -72,6 +81,7 @@ export default function OrderDetailsDialog({ order, open, onOpenChange }: Props)
     const [shopCoords, setShopCoords] = useState<Coords | null>(null);
     const [deliveryCoords, setDeliveryCoords] = useState<Coords | null>(null);
     const [riderCoords, setRiderCoords] = useState<Coords | null>(null);
+    const [healthStatus, setHealthStatus] = useState<string>('WAITING');
     const mqttClientRef = useRef<mqtt.MqttClient | null>(null);
 
     // Geocoding
@@ -94,10 +104,12 @@ export default function OrderDetailsDialog({ order, open, onOpenChange }: Props)
                 setDeliveryCoords(delivery);
             };
             fetchCoords();
+            setHealthStatus('WAITING');
         } else {
             setShopCoords(null);
             setDeliveryCoords(null);
             setRiderCoords(null);
+            setHealthStatus('WAITING');
         }
     }, [open, order]);
 
@@ -114,13 +126,35 @@ export default function OrderDetailsDialog({ order, open, onOpenChange }: Props)
 
         client.on('connect', () => {
             console.log("MQTT Map Connected");
+            // Posizione Rider
             client.subscribe(`rider/position/${order.shopId}/${order.id}`);
+            // Inferenza Salute
+            client.subscribe(`inference/${order.id}/+`);
         });
 
-        client.on('message', (_topic, message) => {
+        client.on('message', (topic, message) => {
             try {
                 const payload = JSON.parse(message.toString());
-                setRiderCoords({ lat: payload.latitude, lng: payload.longitude });
+
+                // Gestione Posizione
+                if (topic.includes('rider/position')) {
+                    setRiderCoords({ lat: payload.latitude, lng: payload.longitude });
+                }
+
+                // Gestione Inferenza
+                if (topic.startsWith('inference/')) {
+                     if (payload.status_raw) {
+                        const rawString = payload.status_raw.toString();
+                        if (rawString.includes(',')) {
+                            const parts = rawString.split(',');
+                            const label = parts[parts.length - 1]; 
+                            setHealthStatus(label.trim());
+                        } else {
+                            setHealthStatus(rawString.trim());
+                        }
+                    }
+                }
+
             } catch (e) { console.error(e); }
         });
 
@@ -166,6 +200,8 @@ export default function OrderDetailsDialog({ order, open, onOpenChange }: Props)
 
     if (!order) return null;
 
+    const isDelivering = order.orderStatus === 'DELIVERING';
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 overflow-hidden bg-white">
@@ -186,6 +222,21 @@ export default function OrderDetailsDialog({ order, open, onOpenChange }: Props)
                     
                     {/* SINISTRA: TIMELINE & INFO */}
                     <div className="w-full md:w-1/3 bg-slate-50 p-6 overflow-y-auto border-r">
+                        
+                        {/* BARRA DELLA SALUTE */}
+                        {isDelivering && (
+                            <div className="mb-6">
+                                <h3 className="font-semibold mb-2 text-slate-700">Qualità Guida</h3>
+                                <div 
+                                    className="p-3 rounded-lg text-white font-bold flex items-center justify-center gap-2 shadow-md transition-colors duration-300"
+                                    style={{ backgroundColor: getHealthColor(healthStatus) }}
+                                >
+                                    <Activity className="w-5 h-5" />
+                                    <span>{healthStatus.replace('_', ' ')}</span>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="mb-6">
                             <h3 className="font-semibold mb-4 text-slate-700">Stato Consegna</h3>
                             <div className="space-y-4 relative pl-2">
