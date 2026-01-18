@@ -14,6 +14,8 @@ import ProfileDashboard from './pages/Dashboard/Common/Profile'
 import ShopOrders from './pages/Dashboard/Shop/ShopOrders'
 import LiveOrders from './pages/Dashboard/User/LiveOrders'
 import OrdersHistory from './pages/Dashboard/User/OrdersHistory'
+import DeliveryHistory from './pages/Dashboard/Rider/DeliveryHistory'
+import RiderBadges from './pages/Dashboard/Rider/RiderBadges'
 
 function App() {
 
@@ -52,7 +54,8 @@ function App() {
         {/* RIDER */}
         <Route element={<ProtectedRoute allowedRoles={['RIDER']} />}>
            <Route path="/rider/dashboard" element={<RiderDashboard />} />
-           <Route path="/rider/deliveries" element={<div>Consegne Disponibili</div>} />
+           <Route path="/rider/badges" element={<RiderBadges/>} />
+           <Route path="/rider/history" element={< DeliveryHistory/>} />
         </Route>
 
         {/*Area USER */}

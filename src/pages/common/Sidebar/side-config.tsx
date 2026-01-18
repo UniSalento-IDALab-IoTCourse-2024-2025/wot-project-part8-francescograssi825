@@ -34,7 +34,7 @@ export const roleNavItems: Record<UserRole, NavItem[]> = {
   ],
   RIDER: [
     { title: "Dashboard", url: "/rider/dashboard", icon: LayoutDashboard },
-    { title: "Consegne Disponibili", url: "/rider/deliveries", icon: Bike },
+    { title: "Badge", url: "/rider/badges", icon: Bike },
     { title: "Storico", url: "/rider/history", icon: ShoppingBag },
   ],
   USER: [

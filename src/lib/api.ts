@@ -6,6 +6,7 @@ import type { UserRole } from "@/types/auth";
 const AUTH_API_BASE = "http://localhost:8080";
 const SHOP_API_BASE = "http://localhost:8083";
 const RIDER_API_BASE = "http://localhost:8082";
+const BLOCKCHAIN_API_BASE = "http://localhost:8085";
 
 
 const getAuthHeaders = () => {
@@ -152,6 +153,17 @@ export interface PositionDto {
 
 interface ListOrderDto {
     orders: OrderDto[];
+}
+
+export interface OrderBlockchainDto {
+    orderId: string;
+    riderId: string;
+    shopId: string;
+    clientId: string;
+    orderDate: string;
+    totalPrice: number;
+    result: string; 
+    points: number; 
 }
 
 // =============================================================================
@@ -574,5 +586,83 @@ export async function updateOrderStatus(orderId: string, newStatus: string): Pro
   } catch (error) {
     console.error("Errore update status:", error);
     return false;
+  }
+}
+
+export async function getRiderHistory(): Promise<OrderDto[]> {
+  try {
+    const response = await fetch(`${RIDER_API_BASE}/order/history`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (response.ok) {
+     
+      const data = await response.json();
+      return data.orders || [];
+    }
+    
+    return [];
+  } catch (error) {
+    console.error("Errore fetchRiderHistory:", error);
+    return [];
+  }
+}
+
+export async function verifyOrderOnBlockchain(orderId: string): Promise<OrderBlockchainDto | null> {
+  try {
+    const response = await fetch(`${BLOCKCHAIN_API_BASE}/api/blockchain/verify/${orderId}`, {
+      method: "GET",
+    });
+
+    if (response.ok) {
+      return await response.json();
+    }
+    return null;
+  } catch (error) {
+    console.error("Errore verifica blockchain:", error);
+    return null;
+  }
+}
+
+
+export interface BadgeResponseDto {
+  level: "BRONZE" | "SILVER" | "GOLD";
+  tokenId: string;
+  publicUrl: string;
+  ipfsUri: string;
+  assignedAt: string;
+}
+
+export async function getRiderBadges(riderId: string): Promise<BadgeResponseDto[]> {
+  try {
+    const response = await fetch(`${BLOCKCHAIN_API_BASE}/api/nft/rider-badges`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ riderId }),
+       //body: JSON.stringify("RIDER_PRO_95" ),
+    });
+
+
+    if (response.status === 204) {
+      return [];
+    }
+
+    if (response.ok) {
+    
+      const text = await response.text();
+      if (!text) return []; 
+      
+      const data = JSON.parse(text);
+
+
+
+      return data.badges || [];
+    }
+    
+    return [];
+  } catch (error) {
+    console.error("Errore fetchRiderBadges:", error);
+    return [];
   }
 }
