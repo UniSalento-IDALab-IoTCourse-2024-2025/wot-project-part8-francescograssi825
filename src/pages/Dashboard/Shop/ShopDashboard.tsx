@@ -15,6 +15,7 @@ import {
   deleteMenuItem,
   checkItemNameAvailability,
   getMenuByShopId, 
+  uploadAvatar 
 } from "@/lib/api"; 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,9 +23,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Store, User, Utensils, Trash2, Edit, Save } from "lucide-react";
+import { Loader2, Plus, Store, User, Utensils, Trash2, Edit, Save, Upload, Image as ImageIcon } from "lucide-react";
 
 export default function ShopDashboard() {
   const { user } = useAuth();
@@ -49,6 +50,10 @@ export default function ShopDashboard() {
   });
   const [isEditingItem, setIsEditingItem] = useState(false);
 
+  // --- STATI PER L'IMMAGINE ---
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
   // --- Init ---
   useEffect(() => {
     async function fetchData() {
@@ -66,12 +71,9 @@ export default function ShopDashboard() {
           // FETCH MENU  
           if (restData.id) {
              const existingMenu = await getMenuByShopId(restData.id);
-             
              if (existingMenu) {
-            
                setMenu(existingMenu);
              } else {
-    
                setMenu({ shopId: restData.id, items: [] });
              }
           }
@@ -123,20 +125,32 @@ export default function ShopDashboard() {
   };
 
   const handleOpenItemDialog = (item?: MenuItemDto) => {
+    // Reset stati immagine
+    setImageFile(null);
+    
     if (item) {
       setCurrentItem(item);
+      setImagePreview(item.imageUrl || null); // Mostra l'immagine esistente se c'è
       setIsEditingItem(true);
     } else {
       setCurrentItem({ name: "", price: 0, description: "", category: "", imageUrl: "" });
+      setImagePreview(null);
       setIsEditingItem(false);
     }
     setIsItemDialogOpen(true);
   };
 
+  // Handler per quando l'utente seleziona un file
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file)); // Crea anteprima locale
+    }
+  };
+
  const handleSaveItem = async () => {
-
     console.log("Tentativo salvataggio...", { menu, currentItem });
-
 
     if (!currentItem.name || currentItem.price <= 0) {
       toast({ variant: "destructive", title: "Dati invalidi", description: "Controlla nome e prezzo." });
@@ -145,6 +159,34 @@ export default function ShopDashboard() {
 
     setLoading(true);
 
+    let finalImageUrl = currentItem.imageUrl;
+
+    if (imageFile) {
+        // Genera numero casuale di 6 cifre
+        const randomNum = Math.floor(100000 + Math.random() * 900000);
+        
+        // Pulisci le stringhe
+        const cleanUsername = profile.username.replace(/[^a-zA-Z0-9]/g, '');
+        const cleanDishName = currentItem.name.replace(/[^a-zA-Z0-9]/g, '');
+        const cleanFileName = imageFile.name.replace(/[^a-zA-Z0-9.]/g, ''); 
+
+        // Costruisci la stringa univoca
+        const customKey = `${cleanUsername}_${cleanDishName}_${cleanFileName}_${randomNum}`;
+
+        console.log("Upload immagine con chiave:", customKey);
+
+        const uploadedUrl = await uploadAvatar(imageFile, customKey);
+
+        if (uploadedUrl) {
+            finalImageUrl = uploadedUrl;
+        } else {
+            setLoading(false);
+            toast({ variant: "destructive", title: "Errore Upload", description: "Impossibile caricare l'immagine." });
+            return;
+        }
+    }
+
+    const itemToSave = { ...currentItem, imageUrl: finalImageUrl };
 
     let currentMenuId = menu?.id;
     
@@ -170,15 +212,15 @@ export default function ShopDashboard() {
     let updatedMenu: MenuDto | null = null;
 
     if (isEditingItem) {
-      updatedMenu = await updateMenuItem(currentMenuId, currentItem);
+      updatedMenu = await updateMenuItem(currentMenuId, itemToSave);
     } else {
-      const isAvailable = await checkItemNameAvailability(currentMenuId, currentItem.name);
+      const isAvailable = await checkItemNameAvailability(currentMenuId, itemToSave.name);
       if (!isAvailable) {
         setLoading(false);
         toast({ variant: "destructive", title: "Nome duplicato", description: "Esiste già un piatto con questo nome." });
         return;
       }
-      updatedMenu = await addMenuItem(currentMenuId, currentItem);
+      updatedMenu = await addMenuItem(currentMenuId, itemToSave);
     }
 
     setLoading(false);
@@ -186,6 +228,8 @@ export default function ShopDashboard() {
     if (updatedMenu) {
       setMenu(updatedMenu);
       setIsItemDialogOpen(false);
+      setImageFile(null); // Resetta il file dopo il salvataggio
+      setImagePreview(null);
       toast({ title: "Successo", description: `Piatto ${isEditingItem ? 'aggiornato' : 'aggiunto'} correttamente.` });
     } else {
       toast({ variant: "destructive", title: "Errore", description: "Operazione fallita lato server." });
@@ -337,11 +381,13 @@ export default function ShopDashboard() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {menu?.items?.map((item, index) => (
               <Card key={index} className="overflow-hidden">
-                <div className="aspect-video w-full bg-gray-100 relative">
+                <div className="aspect-video w-full bg-gray-100 relative group">
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.name} className="object-cover w-full h-full" />
                   ) : (
-                    <div className="flex items-center justify-center h-full text-gray-400">No Image</div>
+                    <div className="flex items-center justify-center h-full text-gray-400 bg-gray-200">
+                        <ImageIcon className="h-10 w-10 opacity-20"/>
+                    </div>
                   )}
                   <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm font-bold">
                     € {item.price.toFixed(2)}
@@ -378,6 +424,28 @@ export default function ShopDashboard() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
+
+            {/* --- SEZIONE UPLOAD IMMAGINE --- */}
+            <div className="flex flex-col items-center gap-4 mb-2">
+                <div className="relative h-40 w-full overflow-hidden rounded-md border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center group hover:border-primary/50 transition-colors">
+                    {imagePreview ? (
+                        <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+                    ) : (
+                        <div className="flex flex-col items-center text-muted-foreground">
+                            <Upload className="h-8 w-8 mb-2 opacity-50" />
+                            <span className="text-xs">Carica immagine</span>
+                        </div>
+                    )}
+                    <Input 
+                        type="file" 
+                        accept="image/*" 
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        onChange={handleImageChange}
+                    />
+                </div>
+                {imageFile && <p className="text-xs text-green-600">Nuova immagine selezionata</p>}
+            </div>
+
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="itemName" className="text-right">Nome</Label>
               <Input 
@@ -414,16 +482,6 @@ export default function ShopDashboard() {
                 id="itemDesc" 
                 value={currentItem.description} 
                 onChange={(e) => setCurrentItem({...currentItem, description: e.target.value})} 
-                className="col-span-3" 
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="itemImg" className="text-right">URL Immagine</Label>
-              <Input 
-                id="itemImg" 
-                placeholder="https://..."
-                value={currentItem.imageUrl} 
-                onChange={(e) => setCurrentItem({...currentItem, imageUrl: e.target.value})} 
                 className="col-span-3" 
               />
             </div>

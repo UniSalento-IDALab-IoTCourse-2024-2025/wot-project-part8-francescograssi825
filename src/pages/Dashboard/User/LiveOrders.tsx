@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { MapPin } from "lucide-react";
 import OrderDetailsDialog from "./OrderDetailsDialog"; 
 
-const MQTT_BROKER_WS = "ws://localhost:9001";
+const MQTT_BROKER_WS = "ws://98.95.66.15:9001";
 
 const getStatusColor = (status: string) => {
   switch (status) {

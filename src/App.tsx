@@ -48,7 +48,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={['SHOPKEEPER']} />}>
            <Route path="/shopkeeper/dashboard" element={<ShopDashboard />} />
            <Route path="/shopkeeper/orders" element={<ShopOrders/>} />
-           <Route path="/shopkeeper/products" element={<div>Pagina Prodotti</div>} />
+           {/*<Route path="/shopkeeper/products" element={<div>Pagina Prodotti</div>} />*/}
         </Route>
 
         {/* RIDER */}

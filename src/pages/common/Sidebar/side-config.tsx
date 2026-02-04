@@ -29,7 +29,6 @@ export const roleNavItems: Record<UserRole, NavItem[]> = {
   ],
   SHOPKEEPER: [
     { title: "Dashboard", url: "/shopkeeper/dashboard", icon: LayoutDashboard },
-    { title: "I Miei Prodotti", url: "/shopkeeper/products", icon: Utensils },
     { title: "Ordini", url: "/shopkeeper/orders", icon: ShoppingBag },
   ],
   RIDER: [

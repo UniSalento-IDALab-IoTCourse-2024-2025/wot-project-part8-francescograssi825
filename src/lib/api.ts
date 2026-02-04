@@ -3,10 +3,15 @@ import type { UserRole } from "@/types/auth";
 // =============================================================================
 // CONFIGURAZIONE INDIRIZZI API
 // =============================================================================
-const AUTH_API_BASE = "http://localhost:8080";
+/*const AUTH_API_BASE = "http://localhost:8080";
 const SHOP_API_BASE = "http://localhost:8083";
 const RIDER_API_BASE = "http://localhost:8082";
 const BLOCKCHAIN_API_BASE = "http://localhost:8085";
+*/
+const AUTH_API_BASE = "http://52.21.35.190:8080";
+const SHOP_API_BASE = "http://18.233.248.251:8080";
+const RIDER_API_BASE = "http://54.174.240.142:8080";
+const BLOCKCHAIN_API_BASE = "http://18.233.248.251:8081";
 
 
 const getAuthHeaders = () => {
@@ -22,7 +27,7 @@ const getAuthHeaders = () => {
 // =============================================================================
 
 // --- Auth & Registration ---
-interface BaseRegistrationDto {
+/*interface BaseRegistrationDto {
   name: string;
   lastName: string;
   username: string;
@@ -30,6 +35,7 @@ interface BaseRegistrationDto {
   password: string;
   pictureUrl: string;
 }
+  */
 
 export interface VehicleOption {
   value: string; 

@@ -3,7 +3,7 @@ import type { RestaurantDto, MenuItemDto } from "@/lib/api";
 import { getMenuByShopId } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card/*, CardContent */} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Dialog, 
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2, Plus, ShoppingCart, Trash2, Utensils, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
+//import { useNavigate } from "react-router-dom";
 
 interface Props {
   restaurant: RestaurantDto;

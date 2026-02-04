@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import /*React, */{ useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -7,7 +7,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, ShieldCheck, Coins, Database, Info, CheckCircle2 } from "lucide-react";
+import { Loader2, /*ShieldCheck, */Coins, Database, Info, CheckCircle2 } from "lucide-react";
 import { verifyOrderOnBlockchain, type OrderBlockchainDto } from "@/lib/api";
 
 interface BlockchainDetailsModalProps {

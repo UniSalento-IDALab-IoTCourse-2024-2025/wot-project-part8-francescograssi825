@@ -1,4 +1,4 @@
-import React from 'react';
+//import React from 'react';
 import { Smartphone, Download, MapPin, CheckCircle } from 'lucide-react';
 
 export default function RiderDashboard() {

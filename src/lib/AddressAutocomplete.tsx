@@ -25,7 +25,7 @@ export function AddressAutocomplete({ onSelect }: Props) {
 
   const skipSearch = useRef(false);
   
-  const API_BASE = "http://localhost:8080"; 
+  const API_BASE = "http://52.21.35.190:8080"; 
 
   useEffect(() => {
     

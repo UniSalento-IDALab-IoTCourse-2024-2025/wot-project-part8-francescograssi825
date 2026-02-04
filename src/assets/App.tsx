@@ -1,17 +1,17 @@
-import { useState } from 'react'
+//import { useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import Homepage from './Pages/Homepage'
-import LoginPage from './Pages/LoginPage'
-import SignupPage from './Pages/SignupPage'
+import Homepage from '../pages/common/Homepage/Homepage'
+import LoginPage from '../pages/common/Login/LoginPage'
+import SignupPage from '../pages/common/Signup/SignupPage'
 
 
-import AdminDash from './Pages/Dashboard/AdminDashboard'
-import ShopkeeperDash from './Pages/Dashboard/ShopkeeperDashboard' 
-import RiderDash from './Pages/Dashboard/RIderDashboard'
+import AdminDash from '../pages/Dashboard/Admin/AdminDashboard'
+import ShopkeeperDash from '../pages/Dashboard/Shop/ShopDashboard' 
+import RiderDash from '../pages/Dashboard/Rider/RiderDashboard'
 
-import { ProtectedRoute } from './components/ProtectedRoute'
-import DashboardLayout from '@/layout/DashboardLayout' 
+import { ProtectedRoute } from '../context/ProtectedRoute'
+import DashboardLayout from '../pages/common/Sidebar/DashboardLayout' 
 
 function App() {
   return (

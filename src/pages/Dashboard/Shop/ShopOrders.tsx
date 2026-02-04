@@ -18,7 +18,7 @@ interface IncomingOrder {
   timestamp: Date;
 }
 
-const MQTT_BROKER_WS = "ws://localhost:9001"; 
+const MQTT_BROKER_WS = "ws://98.95.66.15:9001"; 
 
 // Helper per colori e icone in base allo stato
 const getStatusStyle = (status: string) => {
@@ -79,7 +79,7 @@ export default function ShopOrders() {
       client.subscribe(topic, { qos: 2 });
     });
 
-    client.on("message", (topic, message) => {
+    client.on("message", (_topic, message) => {
       const payload = message.toString();
       if (!payload || payload.trim() === "") return;
 

@@ -311,7 +311,7 @@ export default function OrderDetailsDialog({ order, open, onOpenChange }: Props)
     );
 }
 
-function StatusStep({ title, active, last }: { title: string, active: boolean, last?: boolean }) {
+function StatusStep({ title, active}: { title: string, active: boolean, last?: boolean }) {
     return (
         <div className="flex items-center gap-3 relative z-10">
             <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center bg-white ${active ? 'border-blue-500' : 'border-gray-300'}`}>
