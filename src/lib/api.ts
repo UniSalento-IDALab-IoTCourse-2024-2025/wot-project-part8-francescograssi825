@@ -572,7 +572,7 @@ export async function getMyOrders(): Promise<OrderDto[]> {
 
 export async function updateOrderStatus(orderId: string, newStatus: string): Promise<boolean> {
   const token = localStorage.getItem('token');
-  const SHOP_API_BASE = "http://localhost:8083"; 
+
   
   try {
     const response = await fetch(`${SHOP_API_BASE}/order/status`, {
