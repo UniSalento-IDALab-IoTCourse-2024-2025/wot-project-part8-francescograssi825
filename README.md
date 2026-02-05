@@ -1,73 +1,38 @@
-# React + TypeScript + Vite
+# FastGo Client (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Questo repository contiene il client web per la piattaforma FastGo. L'applicazione offre interfacce diversificate e cruscotti specifici per i quattro ruoli del sistema: **User, Shopkeeper, Rider**.
 
-Currently, two official plugins are available:
+## Stack Tecnologico
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Il progetto è costruito utilizzando le seguenti tecnologie principali:
 
-## React Compiler
+* **Core:** [React 18](https://reactjs.org/) con [TypeScript](https://www.typescriptlang.org/)
+* **Build Tool:** [Vite](https://vitejs.dev/) (per uno sviluppo veloce e build ottimizzate)
+* **Styling & UI:**
+    * [Tailwind CSS](https://tailwindcss.com/) (Utility-first CSS)
+    * [Shadcn UI](https://ui.shadcn.com/) (Componenti riutilizzabili basati su Radix UI)
+    * [Lucide React](https://lucide.dev/) (Icone)
+* **Routing:** [React Router DOM](https://reactrouter.com/)
+* **Mappe:** [Leaflet](https://leafletjs.com/) e [React-Leaflet](https://react-leaflet.js.org/) (per selezione indirizzi e tracking)
+* **Blockchain Integration:** Visualizzazione di Badge NFT e dettagli Web3.
+* **Validazione:** [Zod](https://zod.dev/)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Struttura del Progetto
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+```text
+src/
+├── assets/             # Immagini statiche (Loghi, icone ruoli)
+├── components/
+│   └── ui/             # Componenti base di Shadcn (Button, Card, Dialog, ecc.)
+├── context/            # React Context (Gestione Autenticazione e rotte protette)
+├── hooks/              # Custom Hooks (es. use-toast, use-mobile)
+├── lib/                # Utility e configurazione API (Axios/Fetch)
+├── pages/              # Pagine dell'applicazione divise per ruolo
+│   ├── common/         # Login, Signup, Homepage, Navbar
+│   └── Dashboard/
+│       ├── Admin/      # Pannello Amministratore
+│       ├── Rider/      # Gestione consegne e Blockchain Badge
+│       ├── Shop/       # Gestione ordini e menu del ristorante
+│       └── User/       # Flusso ordine cliente (Lista ristoranti, Checkout)
+├── App.tsx             # Configurazione principale delle rotte
+└── main.tsx            # Entry point
